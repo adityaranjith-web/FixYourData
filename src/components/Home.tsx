@@ -1,4 +1,4 @@
-import { NATIONS } from '../game/data';
+import { ENDINGS, NATIONS } from '../game/data';
 import { useStore } from '../game/store';
 import { ShellPip } from './ui';
 
@@ -19,18 +19,20 @@ export default function Home() {
         <span className="text-rose-400">ROULETTE</span>
       </h1>
       <p className="mt-5 max-w-md text-white/70">
-        Pull a nation. Load the cannon. Pass the phone. A luck-based party game for <b>2–6 friends</b> on one device.
+        Pull a nation. Load the cannon. Trust nobody, least of all Auntie. A luck-based party game for <b>2–4 friends online</b>, or up to 6 on one device.
       </p>
 
       <div className="mt-10 grid w-full max-w-sm gap-3">
-        <button className="btn-primary py-4 text-lg" onClick={() => go('setup')}>
-          🎯 Play with friends
+        <button className="btn-primary py-4 text-lg" onClick={() => go('online')}>
+          🌐 Play online <span className="text-sm font-semibold opacity-80">(own devices)</span>
         </button>
-        <div className="grid grid-cols-2 gap-3">
-          <button className="btn-jade" onClick={() => go('shrine')}>⛩️ Shrine</button>
-          <button className="btn-ghost" onClick={() => go('collection')}>
-            📚 {collected}/{NATIONS.length}
-          </button>
+        <button className="btn-ghost py-3" onClick={() => go('setup')}>
+          📱 Pass &amp; play on this device
+        </button>
+        <div className="grid grid-cols-3 gap-3">
+          <button className="btn-jade px-2" onClick={() => go('shrine')}>⛩️ Shrine</button>
+          <button className="btn-ghost px-2" onClick={() => go('collection')}>📚 {collected}/{NATIONS.length}</button>
+          <button className="btn-ghost px-2" onClick={() => go('hall')}>🏮 {meta.endings.length}/{ENDINGS.length}</button>
         </div>
         <button className="btn-ghost" onClick={() => go('rules')}>📜 How to play</button>
       </div>

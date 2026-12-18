@@ -62,4 +62,17 @@ export const sfx = {
   },
   win() { [523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'square', 0.07, i * 0.13)); },
   death() { tone(300, 0.9, 'sawtooth', 0.12, 0, 50); },
+  /** The cannon racks the next shell. Live is a hair deeper than blank. Sharp ears get an edge. */
+  rack(kind: 'live' | 'blank' | 'quantum') {
+    const jitter = (Math.random() - 0.5) * 6;
+    const base = kind === 'live' ? 196 : kind === 'blank' ? 224 : 210;
+    tone(base + jitter, 0.09, 'square', 0.07);
+    tone((base + jitter) * 1.5, 0.06, 'square', 0.04, 0.1);
+    if (kind === 'quantum') { tone(1320, 0.4, 'sine', 0.025, 0.05, 1500); tone(990, 0.4, 'sine', 0.02, 0.12, 1180); }
+  },
+  whisper() { tone(880, 0.6, 'sine', 0.04, 0, 440); tone(660, 0.7, 'sine', 0.03, 0.15, 330); },
+  treaty() { [392, 494, 587].forEach((f, i) => tone(f, 0.25, 'triangle', 0.07, i * 0.09)); },
+  betray() { tone(440, 0.5, 'sawtooth', 0.1, 0, 110); tone(466, 0.5, 'sawtooth', 0.08, 0.05, 116); },
+  rewind() { tone(200, 0.8, 'sine', 0.1, 0, 1200); tone(1200, 0.8, 'triangle', 0.05, 0.1, 200); },
+  coin() { tone(1318, 0.08, 'square', 0.05); tone(1760, 0.15, 'square', 0.05, 0.07); },
 };

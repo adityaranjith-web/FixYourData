@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { RARITY_STYLE } from '../game/data';
-import type { Nation, Shell } from '../game/types';
+import type { Nation, Resolved } from '../game/types';
 
 export function Hearts({ hp, max, size = 'text-lg' }: { hp: number; max: number; size?: string }) {
   return (
@@ -12,7 +12,7 @@ export function Hearts({ hp, max, size = 'text-lg' }: { hp: number; max: number;
   );
 }
 
-export function ShellPip({ shell, size = 'h-7 w-3.5' }: { shell: Shell | 'unknown'; size?: string }) {
+export function ShellPip({ shell, size = 'h-7 w-3.5' }: { shell: Resolved | 'unknown'; size?: string }) {
   const color =
     shell === 'live'
       ? 'bg-gradient-to-b from-rose-400 to-red-700 shadow-[0_0_10px_rgba(244,63,94,0.8)]'
