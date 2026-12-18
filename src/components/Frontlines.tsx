@@ -9,6 +9,7 @@ import {
   nextWaveIn, play, playerGoal, raze, tributeValue,
   type Difficulty, type FLState, type Frame, type Unit,
 } from '../frontlines/engine';
+import RingWar from './RingWar';
 import { Auntie, Modal, ScreenShell } from './ui';
 
 const WIN_JADE: Record<Difficulty, number> = { easy: 40, medium: 80, hard: 140, extreme: 400, nightmare: 500 };
@@ -19,13 +20,23 @@ export default function Frontlines() {
   const [setup, setSetup] = useState<{ doctrine: DoctrineId; nationId: string; difficulty: Difficulty } | null>(null);
   const [battle, setBattle] = useState<{ id: number; doctrine: DoctrineId; nationId: string; cpuDoctrine: DoctrineId; cpuNation: string; difficulty: Difficulty } | null>(null);
   const [help, setHelp] = useState(!frontlinesSeen);
+  const [ringMode, setRingMode] = useState(false);
 
   const closeHelp = () => { setHelp(false); markFrontlinesSeen(); };
+
+  if (ringMode) {
+    return (
+      <>
+        <RingWar onExit={() => setRingMode(false)} />
+        {help && <HowToFrontlines onClose={closeHelp} />}
+      </>
+    );
+  }
 
   return (
     <>
       {!battle ? (
-        <Setup initial={setup} onStart={(doctrine, nationId, difficulty) => {
+        <Setup onRing={() => setRingMode(true)} initial={setup} onStart={(doctrine, nationId, difficulty) => {
           setSetup({ doctrine, nationId, difficulty });
           const others = (Object.keys(DOCTRINES) as DoctrineId[]).filter(d => d !== doctrine);
           let cpuNation = pullNation().id;
@@ -44,7 +55,8 @@ export default function Frontlines() {
 
 // ---------------------------------------------------------------- setup
 
-function Setup({ initial, onStart, onBack, onHelp }: {
+function Setup({ initial, onStart, onBack, onHelp, onRing }: {
+  onRing: () => void;
   initial: { doctrine: DoctrineId; nationId: string; difficulty: Difficulty } | null;
   onStart: (d: DoctrineId, nationId: string, difficulty: Difficulty) => void; onBack: () => void; onHelp: () => void;
 }) {
@@ -55,6 +67,15 @@ function Setup({ initial, onStart, onBack, onHelp }: {
   return (
     <ScreenShell title="Frontlines" subtitle="A card war for the border. You against Auntie." onBack={onBack}
       right={<button className="btn-ghost px-3 py-2 text-sm" onClick={onHelp}>How it works</button>}>
+      <button onClick={onRing} className="panel group mb-5 flex w-full items-center gap-4 border-candle/40 p-4 text-left transition hover:border-candle hover:shadow-[0_0_30px_rgba(240,169,72,0.2)]">
+        <span className="text-4xl">🪑</span>
+        <span className="flex-1">
+          <span className="font-display block text-2xl text-bone">Four-Way War <span className="ml-1 rounded bg-blood px-1.5 py-0.5 align-middle font-sans text-[10px] uppercase tracking-wider">new</span></span>
+          <span className="block text-sm text-bone/65">Up to four rulers in a ring: fight your left and right neighbours, trade for cities at the start, and be the last capital standing.</span>
+        </span>
+        <span className="font-fell text-candle group-hover:translate-x-1 transition">Enter →</span>
+      </button>
+      <div className="label mb-3">Or a duel against Auntie</div>
       <div className="grid gap-5 md:grid-cols-[1fr_280px]">
         <div>
           <div className="label mb-2">1 · Choose a doctrine (your deck)</div>
@@ -439,7 +460,7 @@ function SideBar({ side, you }: { side: FLState['sides'][number]; you: boolean }
   );
 }
 
-function Slot({ children, glow = null, onClick, lane }: { children: React.ReactNode; glow?: 'place' | 'tribute' | null; onClick?: () => void; lane?: number }) {
+export function Slot({ children, glow = null, onClick, lane }: { children: React.ReactNode; glow?: 'place' | 'tribute' | null; onClick?: () => void; lane?: number }) {
   return (
     <div onClick={onClick} data-own-lane={lane}
       className={`relative flex aspect-[3/4] items-center justify-center rounded-lg border-2 border-dashed transition ${
@@ -450,7 +471,7 @@ function Slot({ children, glow = null, onClick, lane }: { children: React.ReactN
   );
 }
 
-function FCard({ u, lifted = null, hit = false, tribute = false, selected = false }: {
+export function FCard({ u, lifted = null, hit = false, tribute = false, selected = false }: {
   u: Unit; lifted?: 'up' | 'down' | null; hit?: boolean; tribute?: boolean; selected?: boolean;
 }) {
   const d = card(u.card);
@@ -513,7 +534,7 @@ function BorderTrack({ scale, goal, hit }: { scale: number; goal: number; hit: 0
   );
 }
 
-function SealGlossary() {
+export function SealGlossary() {
   const [open, setOpen] = useState(false);
   return (
     <div className="panel p-3">

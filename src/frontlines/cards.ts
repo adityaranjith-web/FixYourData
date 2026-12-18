@@ -136,7 +136,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = {
   delta: {
     id: 'delta', name: 'River Delta', emoji: '🌾',
     style: 'Cities that grow, return and multiply, a mint that never stops, and one flag that claims anything.',
-    deck: [['boomtown', 2], ['stilts', 2], ['claimant', 2], ['tentcity', 2], ['ferry', 2], ['lotus', 2], ['mint', 1], ['ashfall', 2], ['barracks', 2], ['granary', 2], ['metropolis', 1]],
+    deck: [['boomtown', 2], ['stilts', 2], ['claimant', 2], ['tentcity', 2], ['ferry', 3], ['lotus', 2], ['mint', 1], ['ashfall', 1], ['barracks', 2], ['granary', 2], ['metropolis', 1]],
   },
 };
 
