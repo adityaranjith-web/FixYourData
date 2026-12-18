@@ -1,22 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NARRATOR, nationById } from '../game/data';
 import { pullNation } from '../game/engine';
-import { sfx } from '../game/sfx';
+import { endDread, setDreadIntensity, sfx, startDread } from '../game/sfx';
 import { useStore } from '../game/store';
 import { DOCTRINES, SEALS, card, type DoctrineId } from '../frontlines/cards';
 import {
-  LANES, WIN_AT, bell, boardTribute, cantPlay, cpuDraw, cpuNextPlay, createFL, draw, play, tributeValue,
-  type FLState, type Frame, type Unit,
+  DIFFICULTIES, LANES, WIN_AT, auntieSkill, bell, boardTribute, cantPlay, cpuDraw, cpuNextPlay, cpuRaze, createFL, draw,
+  nextWaveIn, play, playerGoal, raze, tributeValue,
+  type Difficulty, type FLState, type Frame, type Unit,
 } from '../frontlines/engine';
 import { Auntie, Modal, ScreenShell } from './ui';
 
-const WIN_JADE = 80;
+const WIN_JADE: Record<Difficulty, number> = { easy: 40, medium: 80, hard: 140, extreme: 400, nightmare: 500 };
 const LOSS_JADE = 30;
 
 export default function Frontlines() {
   const { go, meta, addJade, frontlinesSeen, markFrontlinesSeen } = useStore();
-  const [setup, setSetup] = useState<{ doctrine: DoctrineId; nationId: string } | null>(null);
-  const [battle, setBattle] = useState<{ id: number; doctrine: DoctrineId; nationId: string; cpuDoctrine: DoctrineId; cpuNation: string } | null>(null);
+  const [setup, setSetup] = useState<{ doctrine: DoctrineId; nationId: string; difficulty: Difficulty } | null>(null);
+  const [battle, setBattle] = useState<{ id: number; doctrine: DoctrineId; nationId: string; cpuDoctrine: DoctrineId; cpuNation: string; difficulty: Difficulty } | null>(null);
   const [help, setHelp] = useState(!frontlinesSeen);
 
   const closeHelp = () => { setHelp(false); markFrontlinesSeen(); };
@@ -24,17 +25,17 @@ export default function Frontlines() {
   return (
     <>
       {!battle ? (
-        <Setup initial={setup} onStart={(doctrine, nationId) => {
-          setSetup({ doctrine, nationId });
+        <Setup initial={setup} onStart={(doctrine, nationId, difficulty) => {
+          setSetup({ doctrine, nationId, difficulty });
           const others = (Object.keys(DOCTRINES) as DoctrineId[]).filter(d => d !== doctrine);
           let cpuNation = pullNation().id;
           for (let i = 0; i < 10 && cpuNation === nationId; i++) cpuNation = pullNation().id;
-          setBattle({ id: Date.now(), doctrine, nationId, cpuDoctrine: others[Math.floor(Math.random() * others.length)], cpuNation });
+          setBattle({ id: Date.now(), difficulty, doctrine, nationId, cpuDoctrine: others[Math.floor(Math.random() * others.length)], cpuNation });
         }} onBack={() => go('home')} onHelp={() => setHelp(true)} />
       ) : (
-        <Battle key={battle.id} doctrine={battle.doctrine} nationId={battle.nationId} cpuDoctrine={battle.cpuDoctrine} cpuNation={battle.cpuNation} playerName={meta.onlineName || 'Player'}
+        <Battle key={battle.id} doctrine={battle.doctrine} nationId={battle.nationId} cpuDoctrine={battle.cpuDoctrine} cpuNation={battle.cpuNation} difficulty={battle.difficulty} playerName={meta.onlineName || 'Player'}
           onExit={() => setBattle(null)} onHelp={() => setHelp(true)}
-          onReward={won => addJade(won ? WIN_JADE : LOSS_JADE)} />
+          onReward={won => addJade(won ? WIN_JADE[battle.difficulty] : LOSS_JADE)} />
       )}
       {help && <HowToFrontlines onClose={closeHelp} />}
     </>
@@ -44,10 +45,11 @@ export default function Frontlines() {
 // ---------------------------------------------------------------- setup
 
 function Setup({ initial, onStart, onBack, onHelp }: {
-  initial: { doctrine: DoctrineId; nationId: string } | null;
-  onStart: (d: DoctrineId, nationId: string) => void; onBack: () => void; onHelp: () => void;
+  initial: { doctrine: DoctrineId; nationId: string; difficulty: Difficulty } | null;
+  onStart: (d: DoctrineId, nationId: string, difficulty: Difficulty) => void; onBack: () => void; onHelp: () => void;
 }) {
   const [doctrine, setDoctrine] = useState<DoctrineId>(initial?.doctrine ?? 'coast');
+  const [difficulty, setDifficulty] = useState<Difficulty>(initial?.difficulty ?? 'easy');
   const [nationId, setNationId] = useState(() => initial?.nationId ?? pullNation().id);
   const nation = nationById(nationId);
   return (
@@ -84,7 +86,28 @@ function Setup({ initial, onStart, onBack, onHelp }: {
             <p className="mt-1 text-xs text-bone/50">Your banner on the border. (Nation abilities come later.)</p>
             <button className="btn-ghost mt-3 px-4 py-2 text-sm" onClick={() => setNationId(pullNation().id)}>🎲 Another nation</button>
           </div>
-          <button className="btn-primary mt-4 w-full py-4 text-xl" onClick={() => onStart(doctrine, nationId)}>To the border</button>
+          <div className="label mb-2 mt-5">3 · How cruel is Auntie?</div>
+          <div className="space-y-1.5">
+            {(Object.keys(DIFFICULTIES) as Difficulty[]).map(d => {
+              const def = DIFFICULTIES[d];
+              const on = d === difficulty;
+              const scary = d === 'nightmare';
+              return (
+                <button key={d} onClick={() => setDifficulty(d)} title={def.text}
+                  className={`flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition ${
+                    on ? (scary ? 'border-[#e0452f] bg-[#5a0d08]/60 text-[#ffd6cf] shadow-[0_0_24px_rgba(224,69,47,0.45)]' : 'border-candle bg-candle/15 text-bone')
+                      : 'border-[#4a3524]/70 bg-black/20 text-bone/70 hover:border-candle/50'}`}>
+                  <span className="text-lg">{def.icon}</span>
+                  <span className="font-fell text-base">{def.name}</span>
+                  <span className="ml-auto text-[11px] text-bone/45">💠{WIN_JADE[d]}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={`mt-2 text-xs ${difficulty === 'nightmare' ? 'text-[#f0a090]' : 'text-bone/55'}`}>{DIFFICULTIES[difficulty].text}</p>
+          <button className={`mt-4 w-full py-4 text-xl ${difficulty === 'nightmare' ? 'btn-primary shadow-[0_0_30px_rgba(224,69,47,0.6)]' : 'btn-primary'}`} onClick={() => onStart(doctrine, nationId, difficulty)}>
+            {difficulty === 'nightmare' ? 'Enter the nightmare' : 'To the border'}
+          </button>
         </div>
       </div>
     </ScreenShell>
@@ -103,14 +126,17 @@ const AUNTIE_LINES = {
 };
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 
-function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit, onHelp, onReward }: {
-  doctrine: DoctrineId; nationId: string; cpuDoctrine: DoctrineId; cpuNation: string; playerName: string;
+function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, difficulty, playerName, onExit, onHelp, onReward }: {
+  doctrine: DoctrineId; nationId: string; cpuDoctrine: DoctrineId; cpuNation: string; difficulty: Difficulty; playerName: string;
   onExit: () => void; onHelp: () => void; onReward: (won: boolean) => void;
 }) {
   const [fl, setFl] = useState<FLState>(() => createFL(
     { name: playerName, nationId, doctrine, isCpu: false },
     { name: 'Auntie', nationId: cpuNation, doctrine: cpuDoctrine, isCpu: true },
+    difficulty,
   ));
+  const [razing, setRazing] = useState(false);
+  const nightmare = difficulty === 'nightmare';
   const [frames, setFrames] = useState<Frame[] | null>(null);
   const [frameIdx, setFrameIdx] = useState(0);
   const [sel, setSel] = useState<{ handIdx: number; tributes: number[] } | null>(null);
@@ -157,8 +183,11 @@ function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit
   useEffect(() => {
     if (frames || fl.active !== 1 || fl.winner !== null) return;
     const t = window.setTimeout(() => {
-      if (fl.phase === 'draw') { setFl(draw(fl, cpuDraw(fl))); return; }
-      const p = cpuNextPlay(fl);
+      const skill = auntieSkill(fl);
+      if (fl.phase === 'draw') { setFl(draw(fl, cpuDraw(fl, skill))); return; }
+      const rz = cpuRaze(fl, skill);
+      if (rz >= 0) { setFl(raze(fl, rz)); return; }
+      const p = cpuNextPlay(fl, skill);
       if (p) {
         if (p.tributes.length && Math.random() < 0.4) setSay(pick(AUNTIE_LINES.sacrifice));
         sfx.item();
@@ -167,6 +196,23 @@ function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit
     }, fl.phase === 'draw' ? 700 : 850);
     return () => window.clearTimeout(t);
   }, [fl, frames, ring]);
+
+  // Nightmare: dread music that quickens as a wave approaches.
+  useEffect(() => {
+    if (!nightmare) return;
+    startDread();
+    return () => endDread();
+  }, [nightmare]);
+  const waveIn = nextWaveIn(fl);
+  useEffect(() => {
+    if (!nightmare) return;
+    setDreadIntensity(waveIn === null ? 0.2 : waveIn === 0 ? 1 : waveIn === 1 ? 0.75 : 0.35);
+    if (fl.winner !== null) endDread();
+  }, [nightmare, waveIn, fl.winner]);
+  const lastWaveLog = view_lastWave(fl);
+  useEffect(() => {
+    if (lastWaveLog) { setSay(pick(['Did you think I would play fair forever?', 'More of me. There is always more of me.', 'Every lane. Every one.'])); sfx.death(); }
+  }, [lastWaveLog]);
 
   // End of war.
   useEffect(() => {
@@ -186,6 +232,13 @@ function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit
 
   const clickHand = (i: number) => {
     if (!myMove || fl.phase !== 'main') return;
+    if (razing) {
+      setFl(raze(fl, i));
+      setRazing(false);
+      setSel(null);
+      sfx.coin();
+      return;
+    }
     if (sel?.handIdx === i) { setSel(null); return; }
     const why = cantPlay(fl, 0, i);
     if (why) { flash(why); return; }
@@ -219,13 +272,15 @@ function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit
     if (fl.winner !== null) return null;
     if (fl.active === 1) return 'Auntie is moving…';
     if (fl.phase === 'draw') return 'Step 1: draw. Take a card from your deck, or a free Hamlet to sacrifice later.';
+    if (razing) return 'Raze: tap a card in your hand to burn it for 1 salvage 🧱.';
     if (!sel) return 'Step 2: play cities (tap a card in your hand), then ring the bell to attack.';
     if (selDef && selDef.levy > 0 && !tributeDone) return `Sacrifice ${selDef.levy - tributeSum} more tribute: tap your cities on the table (🌾 Granary counts as 3).`;
     return 'Now tap an empty lane on your side to raise the city.';
-  }, [fl, sel, selDef, tributeDone, tributeSum]);
+  }, [fl, sel, selDef, tributeDone, tributeSum, razing]);
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-3 pb-16 pt-3 sm:px-4">
+    <div className={`mx-auto w-full max-w-[1180px] px-3 pb-16 pt-3 sm:px-4 ${nightmare ? 'nightmare' : ''}`}>
+      {nightmare && <div className="nightmare-veil" aria-hidden />}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0">
           <div className="mb-3"><Auntie key={say} text={say} compact /></div>
@@ -247,7 +302,12 @@ function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit
               ))}
             </div>
 
-            <BorderTrack scale={view.scale} hit={frame?.target === 'border' ? frame.attacker?.side ?? null : null} />
+            <BorderTrack scale={view.scale} goal={playerGoal(view)} hit={frame?.target === 'border' ? frame.attacker?.side ?? null : null} />
+            {nightmare && waveIn !== null && (
+              <div className={`-mt-2 mb-3 text-center text-xs font-semibold uppercase tracking-[0.2em] ${waveIn <= 1 ? 'animate-pulse text-[#ff6a55]' : 'text-[#f0a090]/80'}`}>
+                {waveIn === 0 ? '🩸 Her shadows rise this turn' : waveIn === 1 ? '🩸 Her shadows rise on her next turn' : `🩸 Shadows rise in ${waveIn} of her turns`}
+              </div>
+            )}
 
             {/* Your side */}
             <div className="relative mx-auto grid max-w-[560px] grid-cols-4 gap-2 sm:gap-3">
@@ -305,10 +365,14 @@ function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button className="btn-primary px-8 py-3.5 text-xl" disabled={!myMove || fl.phase !== 'main'} onClick={() => { setSel(null); ring(fl); }}>
+              <button className="btn-primary px-8 py-3.5 text-xl" disabled={!myMove || fl.phase !== 'main'} onClick={() => { setSel(null); setRazing(false); ring(fl); }}>
                 🔔 Ring the bell
               </button>
-              <span className="text-xs text-bone/50">Ends your turn: your cities strike across their lanes.</span>
+              <button className={`btn-ghost ${razing ? 'border-ember text-candle' : ''}`} disabled={!myMove || fl.phase !== 'main' || fl.sides[0].razed || !fl.sides[0].hand.length}
+                onClick={() => { setSel(null); setRazing(r => !r); }} title="Once per turn: burn a card from your hand for 1 salvage.">
+                🔥 {fl.sides[0].razed ? 'Razed this turn' : razing ? 'Pick a card to raze' : 'Raze (+1 🧱)'}
+              </button>
+              <span className="text-xs text-bone/50">The bell ends your turn: your cities strike across their lanes.</span>
             </div>
           </div>
         </section>
@@ -343,7 +407,7 @@ function Battle({ doctrine, nationId, cpuDoctrine, cpuNation, playerName, onExit
               {fl.winner === 0 ? 'The border is yours' : fl.winner === 1 ? 'Auntie takes the border' : 'Stalemate'}
             </div>
             <p className="font-fell mt-2 text-lg italic text-sepia/80">{say}</p>
-            <p className="mt-3 text-sm text-faded">+💠{fl.winner === 0 ? WIN_JADE : LOSS_JADE} Jade · {fl.turnNo - 1} turns</p>
+            <p className="mt-3 text-sm text-faded">+💠{fl.winner === 0 ? WIN_JADE[difficulty] : LOSS_JADE} Jade · {DIFFICULTIES[difficulty].icon} {DIFFICULTIES[difficulty].name} · {fl.turnNo - 1} turns</p>
             <div className="mt-5 flex justify-center gap-2">
               <button className="btn-primary" onClick={onExit}>Another war</button>
             </div>
@@ -391,8 +455,9 @@ function FCard({ u, lifted = null, hit = false, tribute = false, selected = fals
 }) {
   const d = card(u.card);
   const hurt = u.hp < u.maxHp;
+  const shadow = u.card === 'shadow';
   return (
-    <div className={`paper relative flex aspect-[3/4] w-full flex-col overflow-hidden p-1.5 text-center transition-transform duration-200
+    <div className={`${shadow ? 'shadow-card' : 'paper'} relative flex aspect-[3/4] w-full flex-col overflow-hidden p-1.5 text-center transition-transform duration-200
       ${lifted === 'up' ? '-translate-y-5 scale-105' : lifted === 'down' ? 'translate-y-5 scale-105' : ''}
       ${selected ? 'ring-2 ring-candle' : ''} ${hit ? 'animate-shake' : ''}`}>
       {hit && <div className="animate-flash pointer-events-none absolute inset-0 z-10 bg-blood/50" />}
@@ -427,8 +492,9 @@ function Cost({ levy, salvage }: { levy: number; salvage: number }) {
   return <span className="shrink-0 text-[9px] uppercase text-faded" title="Free">free</span>;
 }
 
-function BorderTrack({ scale, hit }: { scale: number; hit: 0 | 1 | null }) {
-  const pos = ((Math.max(-WIN_AT, Math.min(WIN_AT, scale)) + WIN_AT) / (WIN_AT * 2)) * 100;
+function BorderTrack({ scale, goal, hit }: { scale: number; goal: number; hit: 0 | 1 | null }) {
+  const span = WIN_AT + goal;
+  const pos = ((Math.max(-WIN_AT, Math.min(goal, scale)) + WIN_AT) / span) * 100;
   const label = scale === 0 ? 'The border is even' : scale > 0 ? `${scale} step${scale > 1 ? 's' : ''} into Auntie’s land` : `${-scale} step${scale < -1 ? 's' : ''} into your land`;
   return (
     <div className="relative mx-auto my-4 max-w-[620px]">
@@ -438,8 +504,8 @@ function BorderTrack({ scale, hit }: { scale: number; hit: 0 | 1 | null }) {
         <span>Auntie’s capital</span>
       </div>
       <div className="relative mt-1.5 h-3 rounded-full bg-gradient-to-r from-[#6e1f18] via-[#2a1e14] to-[#5f7638]">
-        {Array.from({ length: WIN_AT * 2 + 1 }, (_, i) => (
-          <span key={i} className="absolute top-0 h-3 w-px bg-bone/20" style={{ left: `${(i / (WIN_AT * 2)) * 100}%` }} />
+        {Array.from({ length: span + 1 }, (_, i) => (
+          <span key={i} className="absolute top-0 h-3 w-px bg-bone/20" style={{ left: `${(i / span) * 100}%` }} />
         ))}
         <span className={`absolute -top-3 -translate-x-1/2 text-2xl transition-all duration-500 ${hit !== null ? 'scale-125' : ''}`} style={{ left: `${pos}%` }}>🚩</span>
       </div>
@@ -468,7 +534,8 @@ function HowToFrontlines({ onClose }: { onClose: () => void }) {
     ['🛖', 'Draw', 'Each turn, take a card from your deck or a free Hamlet. Hamlets are weak, but they’re what you sacrifice.'],
     ['🕯️', 'Sacrifice & raise', 'Cities with red dots cost tribute: sacrifice that many of your cities on the table. Cities with 🧱 cost salvage instead.'],
     ['🔔', 'Ring the bell', 'Ends your turn. Each of your cities strikes the lane straight across. If that lane is empty, the hit pushes the border.'],
-    ['🚩', 'Push the border', `Push the border ${WIN_AT} steps into Auntie’s land to win. Every city that falls leaves 1 salvage 🧱.`],
+    ['🚩', 'Push the border', `Push the border ${WIN_AT} steps into Auntie’s land to win (further in Nightmare). Every city that falls leaves 1 salvage 🧱.`],
+    ['🔥', 'Raze', 'Once per turn you may burn a card from your hand for 1 salvage. Useful when a salvage card is one short.'],
     ['🔱', 'Read the seals', 'Icons on cards are seals: flying over walls, striking two lanes, tunnelling to block… Tap the Seals list any time.'],
   ];
   return (
@@ -489,4 +556,10 @@ function HowToFrontlines({ onClose }: { onClose: () => void }) {
       </div>
     </Modal>
   );
+}
+
+/** Id of the latest Nightmare wave log line, so Auntie can react to it. */
+function view_lastWave(fl: FLState): number | null {
+  const l = [...fl.log].reverse().find(x => x.text.startsWith('🩸'));
+  return l?.id ?? null;
 }

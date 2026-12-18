@@ -6,7 +6,8 @@
 
 export type SealId =
   | 'airlift' | 'watchtower' | 'garrison' | 'twofronts' | 'capital' | 'rebuild' | 'annex' | 'tunnels'
-  | 'granary' | 'ramparts' | 'growth' | 'tariff' | 'militia' | 'smuggle' | 'refugees';
+  | 'granary' | 'ramparts' | 'growth' | 'tariff' | 'militia' | 'smuggle' | 'refugees'
+  | 'compound' | 'caravan' | 'nomad' | 'conscripts' | 'smog' | 'levee' | 'twincity' | 'treasury' | 'resettle';
 
 export interface SealDef { id: SealId; name: string; icon: string; text: string }
 
@@ -26,6 +27,15 @@ export const SEALS: Record<SealId, SealDef> = {
   militia: { id: 'militia', name: 'Militia', icon: '⛏️', text: 'At the end of your turn, gain 1 salvage.' },
   smuggle: { id: 'smuggle', name: 'Smuggle', icon: '📦', text: 'When played, draw a card from your deck.' },
   refugees: { id: 'refugees', name: 'Refugees', icon: '🏕️', text: 'Cheap, but when destroyed your opponent gains a Hamlet.' },
+  compound: { id: 'compound', name: 'Compound', icon: '🏦', text: 'At the end of your turn, gain salvage: 1 at first, doubling every 5 turns it survives (1, 2, 4, 8).' },
+  caravan: { id: 'caravan', name: 'Caravan', icon: '🐫', text: 'After attacking, rolls one lane along, shoving any cities in its way. Turns around at the edge.' },
+  nomad: { id: 'nomad', name: 'Nomad', icon: '🏇', text: 'After attacking, rides to the next empty lane. Turns around when blocked.' },
+  conscripts: { id: 'conscripts', name: 'Conscripts', icon: '🪖', text: 'Each time it is struck, you gain a free Militia Band (1/1) card.' },
+  smog: { id: 'smog', name: 'Smog', icon: '🏭', text: 'The enemy city directly opposite strikes for 1 less.' },
+  levee: { id: 'levee', name: 'Levee', icon: '🚧', text: 'When played, raises 0/1 Levee Walls in the empty lanes beside it.' },
+  twincity: { id: 'twincity', name: 'Twin City', icon: '👯', text: 'When played, a copy of it is added to your hand.' },
+  treasury: { id: 'treasury', name: 'Treasury', icon: '💰', text: 'When it falls or is sacrificed, gives 4 salvage instead of 1.' },
+  resettle: { id: 'resettle', name: 'Resettle', icon: '♻️', text: 'When destroyed, a fresh copy is shuffled back into your deck.' },
 };
 
 export interface CardDef {
@@ -78,6 +88,23 @@ export const CARDS: Record<string, CardDef> = Object.fromEntries([
   c('tentcity', 'Tent City', '🏕️', {}, 1, 1, ['refugees'], 'Free to raise, costly to lose.'),
   c('ferry', 'Ferry Crossing', '⛴️', { levy: 1 }, 1, 2, [], 'The only way across for a hundred miles.'),
   c('lotus', 'Lotus Capital', '🪷', { levy: 3 }, 2, 5, ['capital'], 'Its canals carry orders to every town nearby.'),
+  // Expansion: growth, engines, movers and returners
+  c('mint', 'Old Mint', '🏦', { levy: 1 }, 0, 2, ['compound'], 'Coins pile up. Then they pile up faster.'),
+  c('settlers', 'Settlers’ Camp', '🪓', { levy: 1 }, 1, 1, ['growth'], 'Axes, tents and big plans.', 'frontier'),
+  c('frontier', 'Frontier Town', '🏘️', { levy: 2 }, 3, 2, [], 'The settlers stayed. Now they want more.'),
+  c('pearlhut', 'Pearl Divers’ Hut', '🐚', { levy: 1 }, 0, 2, ['growth'], 'Patient divers, deep water.', 'pearlmarket'),
+  c('pearlmarket', 'Pearl Market', '🦪', { levy: 2 }, 2, 3, ['tariff'], 'Every pearl taxed, every buyer smiling.'),
+  c('caravan', 'Great Caravan', '🐫', { levy: 3 }, 3, 5, ['caravan'], 'A city on the move. Get out of its way.'),
+  c('nomads', 'Nomad Riders', '🏇', { levy: 2 }, 2, 3, ['nomad'], 'Never where you left them.'),
+  c('barracks', 'Conscript Barracks', '🪖', { levy: 2 }, 1, 3, ['conscripts'], 'Every blow sends more volunteers.'),
+  c('militiaband', 'Militia Band', '🗡️', {}, 1, 1, [], 'Farmers with spears. Brave ones.'),
+  c('smokestack', 'Smokestack Town', '🏭', { levy: 1 }, 1, 2, ['smog'], 'Nobody fights well downwind of it.'),
+  c('floodworks', 'Floodworks', '🚧', { levy: 2 }, 1, 2, ['levee'], 'Dig a channel, raise a wall, wait for the river.'),
+  c('leveewall', 'Levee Wall', '🪨', {}, 0, 1, [], 'Earth and stubbornness.'),
+  c('twinharbors', 'Twin Harbors', '⛵', { levy: 1 }, 1, 1, ['twincity'], 'Founded twice, by two quarrelling brothers.'),
+  c('treasury', 'Royal Treasury', '💰', { levy: 2 }, 0, 3, ['treasury'], 'Loot it, and you’ll be rich. Lose it, and so will they.'),
+  c('ashfall', 'Ashfall Town', '🌋', { salvage: 3 }, 2, 2, ['resettle'], 'Burned every war. Rebuilt every peace.'),
+  c('shadow', 'Auntie’s Shadow', '👤', {}, 1, 1, [], 'Where did that come from?'),
 ].map(d => [d.id, d]));
 
 export type DoctrineId = 'coast' | 'passes' | 'steppe' | 'delta';
@@ -94,22 +121,22 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = {
   coast: {
     id: 'coast', name: 'Monsoon Coast', emoji: '🌊',
     style: 'Fly over defences with Airlift, profit with Tariffs, and draw extra cards.',
-    deck: [['wharf', 4], ['lantern', 3], ['spiceport', 3], ['tollhouse', 2], ['bazaar', 3], ['typhoon', 2], ['kitetower', 1], ['granary', 1], ['metropolis', 1]],
+    deck: [['wharf', 2], ['lantern', 3], ['spiceport', 3], ['tollhouse', 2], ['bazaar', 2], ['typhoon', 2], ['kitetower', 1], ['pearlhut', 2], ['twinharbors', 2], ['granary', 1], ['metropolis', 1]],
   },
   passes: {
     id: 'passes', name: 'High Passes', emoji: '🏔️',
-    style: 'Walls, watchtowers and tunnels. Hard to break, slow to win.',
-    deck: [['monastery', 3], ['thornwall', 3], ['eaglewatch', 3], ['ironpass', 3], ['avalanche', 2], ['granary', 2], ['horsemarket', 2], ['wharf', 1], ['metropolis', 1]],
+    style: 'Walls, watchtowers, smog and levees. Hard to break, slow to win.',
+    deck: [['monastery', 2], ['thornwall', 2], ['eaglewatch', 2], ['ironpass', 2], ['avalanche', 1], ['smokestack', 1], ['floodworks', 1], ['treasury', 1], ['granary', 1], ['horsemarket', 3], ['wharf', 2], ['metropolis', 1]],
   },
   steppe: {
     id: 'steppe', name: 'Open Steppe', emoji: '🐎',
-    style: 'Raw aggression. Hit two lanes at once and rebuild from the ruins.',
-    deck: [['horsemarket', 3], ['raidercamp', 3], ['twinyurts', 3], ['salvageyard', 2], ['khan', 2], ['ashen', 3], ['thornwall', 1], ['granary', 1], ['hordecamp', 1], ['metropolis', 1]],
+    style: 'Raw aggression. Hit two lanes, ride across the board, and grow camps into towns.',
+    deck: [['horsemarket', 2], ['raidercamp', 2], ['twinyurts', 2], ['salvageyard', 1], ['khan', 2], ['ashen', 2], ['settlers', 2], ['nomads', 2], ['caravan', 1], ['granary', 1], ['hordecamp', 1], ['metropolis', 1]],
   },
   delta: {
     id: 'delta', name: 'River Delta', emoji: '🌾',
-    style: 'Cities that grow, cities that return, and one flag that claims anything.',
-    deck: [['boomtown', 3], ['stilts', 3], ['claimant', 2], ['tentcity', 3], ['ferry', 4], ['lotus', 2], ['granary', 2], ['metropolis', 1]],
+    style: 'Cities that grow, return and multiply, a mint that never stops, and one flag that claims anything.',
+    deck: [['boomtown', 2], ['stilts', 2], ['claimant', 2], ['tentcity', 2], ['ferry', 2], ['lotus', 2], ['mint', 1], ['ashfall', 2], ['barracks', 2], ['granary', 2], ['metropolis', 1]],
   },
 };
 

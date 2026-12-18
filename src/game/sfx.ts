@@ -2,7 +2,7 @@
 let ctx: AudioContext | null = null;
 let muted = false;
 
-export const setMuted = (m: boolean) => { muted = m; };
+export const setMuted = (m: boolean) => { muted = m; if (m) stopDread(); else if (dreadWanted) startDread(); };
 
 function ac(): AudioContext | null {
   if (muted) return null;
@@ -76,3 +76,74 @@ export const sfx = {
   rewind() { tone(200, 0.8, 'sine', 0.1, 0, 1200); tone(1200, 0.8, 'triangle', 0.05, 0.1, 200); },
   coin() { tone(1318, 0.08, 'square', 0.05); tone(1760, 0.15, 'square', 0.05, 0.07); },
 };
+
+// ---------------------------------------------------------------- Nightmare music
+// A low detuned drone, a heartbeat that quickens with `dreadIntensity`, and a stray music-box note.
+let dreadNodes: { stop: () => void } | null = null;
+let dreadWanted = false;
+let dreadIntensity = 0; // 0 (calm) .. 1 (a wave is coming)
+
+export function setDreadIntensity(x: number) { dreadIntensity = Math.max(0, Math.min(1, x)); }
+
+export function startDread() {
+  dreadWanted = true;
+  if (dreadNodes || muted) return;
+  const a = ac();
+  if (!a) return;
+  const master = a.createGain();
+  master.gain.setValueAtTime(0.0001, a.currentTime);
+  master.gain.exponentialRampToValueAtTime(0.09, a.currentTime + 3);
+  const filter = a.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 260;
+  master.connect(a.destination);
+  filter.connect(master);
+  const oscs = [55, 55.7, 82.4].map((f, i) => {
+    const o = a.createOscillator();
+    o.type = i === 2 ? 'triangle' : 'sawtooth';
+    o.frequency.value = f;
+    o.connect(filter);
+    o.start();
+    return o;
+  });
+  const lfo = a.createOscillator();
+  const lfoGain = a.createGain();
+  lfo.frequency.value = 0.13;
+  lfoGain.gain.value = 120;
+  lfo.connect(lfoGain).connect(filter.frequency);
+  lfo.start();
+
+  let stopped = false;
+  let beatTimer = 0;
+  const beat = () => {
+    if (stopped) return;
+    tone(52, 0.18, 'sine', 0.22 + dreadIntensity * 0.15);
+    tone(46, 0.22, 'sine', 0.16 + dreadIntensity * 0.12, 0.24);
+    if (Math.random() < 0.12) {
+      const notes = [622, 587, 698, 554];
+      tone(notes[Math.floor(Math.random() * notes.length)], 1.6, 'triangle', 0.025, 0.5);
+    }
+    beatTimer = window.setTimeout(beat, 1400 - dreadIntensity * 750);
+  };
+  beatTimer = window.setTimeout(beat, 1200);
+  dreadNodes = {
+    stop: () => {
+      stopped = true;
+      window.clearTimeout(beatTimer);
+      try {
+        master.gain.cancelScheduledValues(a.currentTime);
+        master.gain.setValueAtTime(master.gain.value, a.currentTime);
+        master.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 1.2);
+        window.setTimeout(() => { oscs.forEach(o => o.stop()); lfo.stop(); master.disconnect(); }, 1300);
+      } catch { /* already gone */ }
+    },
+  };
+}
+
+export function stopDread() {
+  if (!muted) dreadWanted = false;
+  dreadNodes?.stop();
+  dreadNodes = null;
+}
+
+export function endDread() { dreadWanted = false; stopDread(); }
