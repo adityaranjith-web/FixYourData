@@ -1,45 +1,62 @@
 import { ENDINGS, NATIONS } from '../game/data';
 import { useStore } from '../game/store';
-import { ShellPip } from './ui';
+import { Auntie, ShellPip } from './ui';
 
 export default function Home() {
-  const { go, meta } = useStore();
+  const { go, meta, openTutorial } = useStore();
   const collected = Object.keys(meta.collection).length;
+  const name = meta.onlineName;
+  const greeting = meta.gamesPlayed === 0
+    ? 'Oh, a new face. Come in out of the cold. Read the rules first, dear. I insist.'
+    : `Back again${name ? `, ${name}` : ''}? ${meta.gamesPlayed} wars so far. The cannon is still warm.`;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-3xl flex-col items-center justify-center px-4 pb-16 text-center">
-      <div className="animate-float mb-6 flex items-end gap-2" aria-hidden>
-        {(['live', 'blank', 'live', 'blank', 'blank', 'live'] as const).map((s, i) => (
-          <ShellPip key={i} shell={s} size="h-12 w-6" />
-        ))}
-      </div>
-      <h1 className="font-display neon-title text-5xl leading-none text-white sm:text-7xl">
-        NATION
-        <br />
-        <span className="text-rose-400">ROULETTE</span>
-      </h1>
-      <p className="mt-5 max-w-md text-white/70">
-        Pull a nation. Load the cannon. Trust nobody, least of all Auntie. A luck-based party game for <b>2–4 friends online</b>, or up to 6 on one device.
-      </p>
-
-      <div className="mt-10 grid w-full max-w-sm gap-3">
-        <button className="btn-primary py-4 text-lg" onClick={() => go('online')}>
-          🌐 Play online <span className="text-sm font-semibold opacity-80">(own devices)</span>
-        </button>
-        <button className="btn-ghost py-3" onClick={() => go('setup')}>
-          📱 Pass &amp; play on this device
-        </button>
-        <div className="grid grid-cols-3 gap-3">
-          <button className="btn-jade px-2" onClick={() => go('shrine')}>⛩️ Shrine</button>
-          <button className="btn-ghost px-2" onClick={() => go('collection')}>📚 {collected}/{NATIONS.length}</button>
-          <button className="btn-ghost px-2" onClick={() => go('hall')}>🏮 {meta.endings.length}/{ENDINGS.length}</button>
+    <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:pt-12">
+      <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+        <div>
+          <div className="mb-5 flex items-end gap-1.5" aria-hidden>
+            {(['live', 'blank', 'blank', 'live', 'blank'] as const).map((s, i) => (
+              <span key={i} className="animate-deal" style={{ animationDelay: `${i * 90}ms` }}><ShellPip shell={s} size="h-10 w-5" /></span>
+            ))}
+          </div>
+          <h1 className="font-display candle-glow text-6xl leading-[0.9] text-bone sm:text-7xl">
+            Nation<br /><span className="text-candle">Roulette</span>
+          </h1>
+          <p className="font-fell mt-4 max-w-md text-xl italic text-bone/75">
+            A candlelit gamble between nations. Load the cannon, read the table, and trust nobody, least of all Auntie.
+          </p>
+          <div className="mt-8"><Auntie text={greeting} /></div>
         </div>
-        <button className="btn-ghost" onClick={() => go('rules')}>📜 How to play</button>
-      </div>
 
-      <p className="mt-10 max-w-sm text-xs text-white/40">
-        💠 Jade is pretend money. It's free, you earn it by playing, and it can never be bought.
+        <nav className="flex flex-col gap-3" aria-label="Main menu">
+          <button className="btn-primary py-4 text-xl" onClick={() => go('online')}>
+            Play online with friends
+          </button>
+          <p className="-mt-1 text-center text-xs text-bone/50">2–4 players · each on their own phone or PC · share a 4-letter code</p>
+          <button className="btn-paper py-3 text-base" onClick={() => go('setup')}>
+            Pass &amp; play on one device
+          </button>
+          <button className="btn-ghost py-3" onClick={openTutorial}>📜 How to play</button>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            <MenuTile icon="⛩️" label="Shrine" sub="spend Jade" onClick={() => go('shrine')} />
+            <MenuTile icon="📚" label="Nations" sub={`${collected}/${NATIONS.length}`} onClick={() => go('collection')} />
+            <MenuTile icon="🏮" label="Fates" sub={`${meta.endings.length}/${ENDINGS.length} endings`} onClick={() => go('hall')} />
+          </div>
+        </nav>
+      </div>
+      <p className="mt-14 text-center text-xs text-bone/35">
+        💠 Jade is pretend money: free, earned by playing, and impossible to buy.
       </p>
     </div>
+  );
+}
+
+function MenuTile({ icon, label, sub, onClick }: { icon: string; label: string; sub: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="panel flex flex-col items-center gap-0.5 px-2 py-3 transition hover:border-candle/50 hover:bg-candle/5">
+      <span className="text-2xl">{icon}</span>
+      <span className="font-fell text-base text-bone">{label}</span>
+      <span className="text-[11px] text-bone/50">{sub}</span>
+    </button>
   );
 }

@@ -12,7 +12,7 @@ const GLOW: Record<string, string> = {
   common: 'shadow-[0_0_40px_rgba(148,163,184,0.5)]',
   rare: 'shadow-[0_0_60px_rgba(56,189,248,0.8)]',
   epic: 'shadow-[0_0_70px_rgba(232,121,249,0.9)]',
-  legendary: 'shadow-[0_0_90px_rgba(252,211,77,1)]',
+  legendary: 'shadow-[0_0_50px_rgba(240,169,72,0.55)]',
 };
 
 export default function Draft() {
@@ -80,7 +80,7 @@ export default function Draft() {
             <div
               key={i}
               className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-all ${
-                i === idx ? 'border-white/60 bg-white/10' : 'border-white/10 bg-black/20'
+                i === idx ? 'border-candle/60 bg-black/25' : 'border-[#4a3524]/70 bg-black/20'
               }`}
               style={i === idx ? { boxShadow: `0 0 18px ${PLAYER_COLORS[i]}` } : undefined}
             >
@@ -104,7 +104,7 @@ export default function Draft() {
               <NationCard nation={current} className="animate-flip" />
             ) : (
               <div
-                className={`flex aspect-[3/4] w-44 items-center justify-center rounded-2xl border-2 border-white/20 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black text-6xl sm:w-52 ${
+                className={`flex aspect-[3/4] w-44 items-center justify-center rounded-2xl border-2 border-[#4a3524]/70 bg-gradient-to-br from-wood  to-ink text-6xl sm:w-52 ${
                   phase === 'rolling' && current ? `animate-wobble ${GLOW[current.rarity]}` : ''
                 }`}
               >

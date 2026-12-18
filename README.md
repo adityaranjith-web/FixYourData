@@ -14,6 +14,9 @@ A free, luck-based party game for **2–6 friends on one device**, inspired by B
 ### Shrine & Collection
 Matches earn 💠 **Jade**, pretend money that's free and can never be bought. Spend it at the Shrine to collect all 50 Asian nations. Progress is saved in the browser (localStorage).
 
+## Online play setup
+See [SUPABASE.md](SUPABASE.md) for connecting a Supabase project (two environment variables, no tables).
+
 ## Development
 ```bash
 npm install

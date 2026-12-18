@@ -10,13 +10,14 @@ import Rules from './components/Rules';
 import Setup from './components/Setup';
 import Shrine from './components/Shrine';
 import Table from './components/Table';
+import Tutorial from './components/Tutorial';
 import { JadeBadge } from './components/ui';
 import { current, isCpuControlled } from './game/engine';
 import { useStore } from './game/store';
 import type { Action } from './game/types';
 
 export default function App() {
-  const { screen, meta, go, toggleMute, toggleCues } = useStore();
+  const { screen, meta, go, toggleMute, toggleCues, tutorialOpen, openTutorial, closeTutorial } = useStore();
 
   // Invite links (?room=ABCD) open the online screen with the code filled in.
   useEffect(() => {
@@ -25,24 +26,25 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-white/5 bg-[#07060d]/70 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+      <header className="sticky top-0 z-20 border-b border-[#4a3524]/50 bg-ink/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-2 px-4">
           <button
-            className="font-display text-lg text-white transition hover:text-rose-300"
+            className="font-display flex items-center gap-2 text-xl text-bone transition hover:text-candle"
             onClick={() => (screen === 'table' || screen === 'room' ? undefined : go('home'))}
             aria-label="Home"
           >
-            🎯 <span className="hidden sm:inline">Nation Roulette</span>
+            <span className="animate-flicker">🏮</span> <span className="hidden sm:inline">Nation Roulette</span>
           </button>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5">
             <JadeBadge amount={meta.jade} />
-            <button className="btn-ghost px-3 py-1.5" onClick={toggleCues} aria-pressed={meta.visualCues}
+            <button className="btn-ghost h-9 px-2.5 py-0" onClick={toggleCues} aria-pressed={meta.visualCues}
               title={meta.visualCues ? 'Visual sound cues: on' : 'Visual sound cues: off (shows the rack sound as bars)'}>
-              {meta.visualCues ? '👁️‍🗨️' : '👂'}
+              {meta.visualCues ? '👁️' : '👂'}
             </button>
-            <button className="btn-ghost px-3 py-1.5" onClick={toggleMute} aria-label={meta.muted ? 'Unmute' : 'Mute'}>
+            <button className="btn-ghost h-9 px-2.5 py-0" onClick={toggleMute} aria-label={meta.muted ? 'Unmute' : 'Mute'}>
               {meta.muted ? '🔇' : '🔊'}
             </button>
+            <button className="btn-ghost h-9 px-3 py-0 font-display" onClick={openTutorial} aria-label="How to play">?</button>
           </div>
         </div>
       </header>
@@ -60,6 +62,7 @@ export default function App() {
         {screen === 'room' && <Room />}
         {screen === 'hall' && <Hall />}
       </main>
+      {tutorialOpen && <Tutorial onClose={closeTutorial} />}
     </div>
   );
 }

@@ -63,11 +63,12 @@ export const nationById = (id: string) => NATIONS.find(x => x.id === id)!;
 
 export const RARITY_RATES: Record<Rarity, number> = { common: 58, rare: 30, epic: 10, legendary: 2 };
 
-export const RARITY_STYLE: Record<Rarity, { label: string; text: string; ring: string; glow: string; bg: string }> = {
-  common: { label: 'Common', text: 'text-slate-300', ring: 'border-slate-400/50', glow: 'shadow-[0_0_24px_rgba(148,163,184,0.35)]', bg: 'from-slate-700 to-slate-900' },
-  rare: { label: 'Rare', text: 'text-sky-300', ring: 'border-sky-400/70', glow: 'shadow-[0_0_32px_rgba(56,189,248,0.55)]', bg: 'from-sky-800 to-slate-900' },
-  epic: { label: 'Epic', text: 'text-fuchsia-300', ring: 'border-fuchsia-400/80', glow: 'shadow-[0_0_40px_rgba(232,121,249,0.6)]', bg: 'from-fuchsia-800 to-slate-900' },
-  legendary: { label: 'Legendary', text: 'text-amber-300', ring: 'border-amber-300', glow: 'shadow-[0_0_56px_rgba(252,211,77,0.75)]', bg: 'from-amber-600 via-orange-800 to-slate-900' },
+/** `text` is for dark wood, `ink` for parchment. */
+export const RARITY_STYLE: Record<Rarity, { label: string; text: string; ink: string; ring: string; glow: string; bg: string; ribbon: string }> = {
+  common: { label: 'Common', text: 'text-bone/70', ink: 'text-faded', ring: 'border-[#8a6f48]', glow: '', bg: '', ribbon: '#7a6a52' },
+  rare: { label: 'Rare', text: 'text-[#8fb3c9]', ink: 'text-[#2f5a74]', ring: 'border-[#3f6f8c]', glow: 'shadow-[0_0_22px_rgba(79,143,176,0.35)]', bg: '', ribbon: '#3f6f8c' },
+  epic: { label: 'Epic', text: 'text-[#c4a0d4]', ink: 'text-[#5e3570]', ring: 'border-[#6e4282]', glow: 'shadow-[0_0_28px_rgba(156,111,176,0.45)]', bg: '', ribbon: '#6e4282' },
+  legendary: { label: 'Legendary', text: 'text-candle', ink: 'text-[#8a5a12]', ring: 'border-[#c08a2c]', glow: 'shadow-[0_0_36px_rgba(240,169,72,0.6)]', bg: '', ribbon: '#b07a1c' },
 };
 
 export const RARITY_PERK: Record<Rarity, string> = {
@@ -93,7 +94,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
 
 export const ITEM_RATES: Record<Rarity, number> = { common: 50, rare: 30, epic: 15, legendary: 5 };
 
-export const PLAYER_COLORS = ['#f43f5e', '#38bdf8', '#a3e635', '#facc15', '#c084fc', '#fb923c'];
+export const PLAYER_COLORS = ['#d0604c', '#5d9cc0', '#9cb45a', '#e0b04a', '#a983c0', '#d98a4e'];
 
 export const BOT_NAMES = ['Bot Khan', 'Bot Sakura', 'Bot Raja', 'Bot Mei', 'Bot Arash', 'Bot Dara'];
 

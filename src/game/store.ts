@@ -24,6 +24,7 @@ export interface Meta {
   shellHall: NamedShell[];
   endings: string[];
   rewardedGames: string[];
+  tutorialSeen: boolean;
 }
 
 export const STARTING_JADE = 500;
@@ -38,7 +39,7 @@ const EMPTY_STATS: ProfileStats = { games: 0, wins: 0, selfShots: 0, deaths: 0, 
 function loadMeta(): Meta {
   const fresh: Meta = {
     jade: STARTING_JADE, collection: {}, gamesPlayed: 0, muted: false, visualCues: false, lastSeats: [],
-    onlineName: '', stats: {}, shellHall: [], endings: [], rewardedGames: [],
+    onlineName: '', stats: {}, shellHall: [], endings: [], rewardedGames: [], tutorialSeen: false,
   };
   try {
     const raw = localStorage.getItem(META_KEY);
@@ -68,6 +69,9 @@ interface Store {
   seats: Seat[];
   game: Game | null;
   lastReward: Reward | null;
+  tutorialOpen: boolean;
+  openTutorial: () => void;
+  closeTutorial: () => void;
   go: (s: Screen) => void;
   setSeats: (seats: Seat[]) => void;
   startGame: (seats: SeatSetup[]) => void;
@@ -103,6 +107,9 @@ export const useStore = create<Store>((set, get) => {
     ],
     game: null,
     lastReward: null,
+    tutorialOpen: !meta.tutorialSeen,
+    openTutorial: () => set({ tutorialOpen: true }),
+    closeTutorial: () => { set({ tutorialOpen: false }); if (!get().meta.tutorialSeen) updateMeta(m => ({ ...m, tutorialSeen: true })); },
 
     go: screen => set({ screen }),
     setSeats: seats => {

@@ -21,10 +21,10 @@ export default function Collection() {
       <div className="panel mb-5 p-4">
         <div className="flex items-baseline justify-between">
           <span className="font-bold">{owned} / {NATIONS.length} nations</span>
-          <span className="text-sm text-white/60">{pct}%</span>
+          <span className="text-sm text-bone/60">{pct}%</span>
         </div>
-        <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all" style={{ width: `${pct}%` }} />
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-black/25">
+          <div className="h-full rounded-full bg-gradient-to-r from-wax via-ember to-candle transition-all" style={{ width: `${pct}%` }} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {(['all', ...ORDER] as const).map(r => (
@@ -32,7 +32,7 @@ export default function Collection() {
               key={r}
               onClick={() => setFilter(r)}
               className={`rounded-full border px-3 py-1 text-sm transition ${
-                filter === r ? 'border-white bg-white/15' : 'border-white/15 bg-white/5 hover:bg-white/10'
+                filter === r ? 'border-candle bg-black/25' : 'border-[#4a3524]/70 bg-black/25 hover:bg-black/25'
               } ${r !== 'all' ? RARITY_STYLE[r].text : ''}`}
             >
               {r === 'all' ? 'All' : RARITY_STYLE[r].label}
@@ -46,7 +46,7 @@ export default function Collection() {
           <NationCard key={x.id} nation={x} small hidden={!meta.collection[x.id]} count={meta.collection[x.id]} className="w-full" />
         ))}
       </div>
-      <p className="mt-6 text-center text-sm text-white/50">
+      <p className="mt-6 text-center text-sm text-bone/50">
         Nations you draft in matches and summon at the Shrine are added here.
       </p>
     </ScreenShell>

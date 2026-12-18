@@ -51,7 +51,7 @@ export default function Shrine() {
   return (
     <ScreenShell title="⛩️ Shrine" onBack={() => go('home')}>
       <div className="panel p-5 text-center">
-        <p className="text-white/70">Spend Jade to summon nation cards for your collection.</p>
+        <p className="text-bone/70">Spend Jade to summon nation cards for your collection.</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">
           {(Object.keys(RARITY_RATES) as Rarity[]).map(r => (
             <span key={r} className={`rounded-full border px-2.5 py-1 ${RARITY_STYLE[r].ring} ${RARITY_STYLE[r].text}`}>
@@ -67,7 +67,7 @@ export default function Shrine() {
             Summon ×10 · 💠{TEN}
           </button>
         </div>
-        <p className="mt-3 text-xs text-white/50">×10 always includes an Epic or better. Duplicates melt into 💠{DUPE_REFUND}.</p>
+        <p className="mt-3 text-xs text-bone/50">×10 always includes an Epic or better. Duplicates melt into 💠{DUPE_REFUND}.</p>
         {meta.jade < SINGLE && !rolling && (
           <button className="btn-ghost mt-4" onClick={() => addJade(ALMS)}>🙏 Beg the Emperor for alms (+{ALMS})</button>
         )}
@@ -75,7 +75,7 @@ export default function Shrine() {
 
       <div className="mt-6 flex min-h-[220px] flex-wrap justify-center gap-3">
         {rolling && (
-          <div className="animate-wobble flex aspect-[3/4] w-40 items-center justify-center rounded-2xl border-2 border-amber-300/60 bg-gradient-to-br from-zinc-800 to-black text-6xl shadow-[0_0_50px_rgba(252,211,77,0.6)]">
+          <div className="animate-wobble flex aspect-[3/4] w-40 items-center justify-center rounded-2xl border-2 border-candle/60 bg-gradient-to-br from-wood to-ink text-6xl shadow-[0_0_50px_rgba(240,169,72,0.55)]">
             ⛩️
           </div>
         )}
@@ -83,16 +83,16 @@ export default function Shrine() {
           <div key={i} className="animate-flip relative w-[30%] sm:w-36" style={{ animationDelay: `${i * 90}ms` }}>
             <NationCard nation={p.nation} small className="w-full" />
             <span className={`absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-              p.dupe ? 'bg-zinc-700 text-white/70' : 'bg-emerald-500 text-black'
+              p.dupe ? 'bg-wood text-bone/70' : 'bg-moss text-ink'
             }`}>
               {p.dupe ? `+💠${DUPE_REFUND}` : 'NEW'}
             </span>
           </div>
         ))}
       </div>
-      {refunds > 0 && <p className="mt-4 text-center text-sm text-emerald-300">Duplicates refunded 💠{refunds}</p>}
+      {refunds > 0 && <p className="mt-4 text-center text-sm text-[#c9d9a0]">Duplicates refunded 💠{refunds}</p>}
 
-      <p className="mx-auto mt-10 max-w-md text-center text-xs text-white/40">
+      <p className="mx-auto mt-10 max-w-md text-center text-xs text-bone/40">
         Jade is pretend money with no real value. It's earned by playing and can never be bought.
       </p>
     </ScreenShell>

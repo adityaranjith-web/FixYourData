@@ -2,62 +2,138 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Nation Roulette — "Auntie's Cabin".
+  A candlelit room: parchment cards on a dark wooden table, ink, wax and film grain.
+*/
+
 :root {
   color-scheme: dark;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 html,
 body {
   margin: 0;
   min-height: 100%;
-  background: #07060d;
-  color: #e7e5f4;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #0d0a07;
+  color: #ece2c9;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(244, 63, 94, 0.14), transparent 60%),
-    radial-gradient(900px 600px at 110% 10%, rgba(56, 189, 248, 0.12), transparent 60%),
-    radial-gradient(800px 500px at 50% 120%, rgba(250, 204, 21, 0.08), transparent 60%),
-    #07060d;
+    radial-gradient(900px 520px at 50% -120px, rgba(240, 169, 72, 0.16), transparent 70%),
+    radial-gradient(1400px 900px at 50% 40%, rgba(58, 38, 22, 0.55), transparent 75%),
+    #0d0a07;
   background-attachment: fixed;
 }
 
-.font-display {
-  font-family: 'Bungee', 'Inter', system-ui, sans-serif;
-  letter-spacing: 0.02em;
+/* Film grain + vignette over everything. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
 }
+body::before {
+  background-image: var(--grain);
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+}
+body::after {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
+  z-index: 69;
+}
+
+::selection { background: rgba(178, 58, 44, 0.6); color: #ece2c9; }
 
 @layer components {
-.panel {
-  @apply rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.4)];
+  /* Dark wooden table surface. */
+  .wood {
+    background:
+      repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 9px, rgba(255, 220, 170, 0.025) 9px 11px, transparent 11px 23px),
+      linear-gradient(180deg, #3a2a1c 0%, #2a1e14 100%);
+    @apply rounded-[18px] border border-[#5a4230]/60 shadow-[inset_0_1px_0_rgba(255,220,170,0.08),inset_0_-30px_60px_rgba(0,0,0,0.35),0_20px_50px_rgba(0,0,0,0.55)];
+  }
+
+  /* Dark panel (sidebars, menus). */
+  .panel {
+    background: linear-gradient(180deg, rgba(36, 26, 18, 0.92), rgba(22, 17, 12, 0.92));
+    @apply rounded-2xl border border-[#4a3524]/70 shadow-[inset_0_1px_0_rgba(255,220,170,0.06),0_14px_40px_rgba(0,0,0,0.5)];
+  }
+
+  /* Parchment. Text on it is sepia ink. */
+  .paper {
+    background:
+      var(--grain),
+      radial-gradient(120% 90% at 30% 20%, #f1e6cb 0%, #e3d3b0 55%, #cdb88d 100%);
+    background-blend-mode: multiply, normal;
+    color: #2b2016;
+    @apply rounded-[6px_10px_7px_12px] shadow-[inset_0_0_24px_rgba(110,80,40,0.35),0_10px_24px_rgba(0,0,0,0.5)];
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition-all duration-150
+      active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0;
+  }
+  /* Red wax: the main call to action. */
+  .btn-primary {
+    background: radial-gradient(120% 140% at 30% 20%, #c9483a 0%, #9a2f25 60%, #6e1f18 100%);
+    @apply btn border border-[#e06a55]/30 font-fell text-lg tracking-wide text-bone shadow-[inset_0_1px_0_rgba(255,200,180,0.35),inset_0_-3px_0_rgba(0,0,0,0.35),0_6px_18px_rgba(154,47,37,0.45)]
+      enabled:hover:brightness-110;
+  }
+  /* Parchment button with ink text. */
+  .btn-paper {
+    background: radial-gradient(120% 120% at 30% 20%, #f1e6cb 0%, #d9c69e 100%);
+    @apply btn border border-[#8a6f48]/60 text-sepia shadow-[inset_0_-3px_0_rgba(110,80,40,0.35),0_4px_12px_rgba(0,0,0,0.45)] enabled:hover:brightness-105;
+  }
+  /* Quiet outline on dark wood. */
+  .btn-ghost {
+    @apply btn border border-[#6a5038]/70 bg-black/20 text-bone/90 enabled:hover:border-candle/60 enabled:hover:bg-candle/10;
+  }
+  /* Moss green: money and good deals. */
+  .btn-jade {
+    background: radial-gradient(120% 140% at 30% 20%, #8fa65e 0%, #5f7638 70%, #44562a 100%);
+    @apply btn border border-[#b5cc7f]/30 text-bone shadow-[inset_0_1px_0_rgba(230,255,190,0.25),inset_0_-3px_0_rgba(0,0,0,0.3),0_6px_16px_rgba(80,110,40,0.35)] enabled:hover:brightness-110;
+  }
+
+  .label {
+    @apply font-display text-[13px] uppercase tracking-[0.18em] text-candle/80;
+  }
+  .label-ink {
+    @apply font-display text-[13px] uppercase tracking-[0.18em] text-faded;
+  }
 }
 
-.btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-bold transition-all duration-200 select-none
-    active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100;
-}
-.btn-primary {
-  @apply btn bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-[0_0_24px_rgba(244,63,94,0.45)]
-    hover:shadow-[0_0_36px_rgba(244,63,94,0.7)] enabled:hover:-translate-y-0.5;
-}
-.btn-ghost {
-  @apply btn border border-white/15 bg-white/5 text-white/90 hover:bg-white/10;
-}
-.btn-jade {
-  @apply btn bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_0_24px_rgba(16,185,129,0.45)]
-    hover:shadow-[0_0_36px_rgba(16,185,129,0.7)] enabled:hover:-translate-y-0.5;
-}
-}
+.font-display { font-family: 'IM Fell English SC', Georgia, serif; }
 
-.neon-title {
-  text-shadow: 0 0 12px rgba(244, 63, 94, 0.8), 0 0 40px rgba(244, 63, 94, 0.45);
+.candle-glow {
+  text-shadow: 0 0 14px rgba(240, 169, 72, 0.55), 0 0 40px rgba(208, 106, 44, 0.35);
 }
+.neon-title { text-shadow: 0 0 14px rgba(240, 169, 72, 0.5), 0 0 36px rgba(154, 47, 37, 0.45); }
+.ink-bleed { text-shadow: 0 0 1px rgba(43, 32, 22, 0.6); }
 
 /* ---------- Animations ---------- */
+@keyframes flicker {
+  0%, 100% { opacity: 1; filter: brightness(1); }
+  20% { opacity: 0.92; filter: brightness(0.95); }
+  40% { opacity: 1; filter: brightness(1.08); }
+  60% { opacity: 0.88; filter: brightness(0.92); }
+  80% { opacity: 0.97; filter: brightness(1.04); }
+}
+.animate-flicker { animation: flicker 3.2s ease-in-out infinite; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+.animate-sway { animation: sway 4s ease-in-out infinite; transform-origin: top center; }
+
 @keyframes shake {
   0%, 100% { transform: translate(0, 0) rotate(0); }
   15% { transform: translate(-8px, 4px) rotate(-1deg); }
@@ -83,11 +159,11 @@ body {
 .animate-flash { animation: flash 0.9s ease-out forwards; }
 
 @keyframes pop {
-  0% { transform: scale(0.4); opacity: 0; }
-  60% { transform: scale(1.15); opacity: 1; }
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
-.animate-pop { animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.animate-pop { animation: pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 
 @keyframes flip-in {
   0% { transform: perspective(800px) rotateY(90deg); opacity: 0.2; }
@@ -96,7 +172,7 @@ body {
 .animate-flip { animation: flip-in 0.5s ease-out both; }
 
 @keyframes rise {
-  from { transform: translateY(12px); opacity: 0; }
+  from { transform: translateY(10px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 .animate-rise { animation: rise 0.35s ease-out both; }
@@ -105,28 +181,40 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.animate-fade { animation: fade 0.3s ease-out both; }
+.animate-fade { animation: fade 0.35s ease-out both; }
+
+@keyframes deal {
+  from { transform: translateY(-40px) rotate(-8deg); opacity: 0; }
+  to { transform: translateY(0) rotate(0); opacity: 1; }
+}
+.animate-deal { animation: deal 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-6px); }
 }
-.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-float { animation: float 3.5s ease-in-out infinite; }
 
-@keyframes confetti-fall {
-  0% { transform: translateY(-10vh) rotate(0); opacity: 1; }
-  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.8; }
+@keyframes ember-fall {
+  0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(110vh) translateX(40px); opacity: 0; }
 }
 .confetti {
   position: fixed;
   top: 0;
-  width: 10px;
-  height: 14px;
-  border-radius: 2px;
-  animation: confetti-fall linear forwards;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  animation: ember-fall linear forwards;
   pointer-events: none;
   z-index: 60;
+  box-shadow: 0 0 8px currentColor;
 }
+
+/* Typewriter caret for Auntie. */
+@keyframes caret { 50% { opacity: 0; } }
+.caret::after { content: '▌'; margin-left: 2px; animation: caret 0.9s steps(1) infinite; color: #f0a948; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -138,4 +226,4 @@ body {
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(240, 169, 72, 0.2); border-radius: 8px; }

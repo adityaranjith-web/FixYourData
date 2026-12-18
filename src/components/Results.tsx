@@ -20,36 +20,36 @@ export default function Results({ game, reward, discovered, children }: Props) {
   return (
     <ScreenShell title="Results">
       {ending && (
-        <div className="panel mb-4 border-orange-400/30 p-6 text-center shadow-[0_0_50px_rgba(251,146,60,0.25)]">
-          <div className="text-xs font-bold uppercase tracking-[0.3em] text-orange-300">
+        <div className="paper mb-5 p-6 text-center shadow-[0_0_60px_rgba(240,169,72,0.2)]">
+          <div className="label-ink">
             Ending {ENDINGS.findIndex(e => e.id === ending.id) + 1} of {ENDINGS.length}
-            {reward?.newEnding && <span className="ml-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] text-black">NEW</span>}
+            {reward?.newEnding && <span className="ml-2 rounded bg-blood px-2 py-0.5 font-sans text-[10px] tracking-wider text-bone">NEW</span>}
           </div>
-          <div className="font-display mt-2 text-3xl text-white">{ending.title}</div>
-          <p className="mx-auto mt-2 max-w-lg text-white/70">{ending.text}</p>
-          <p className="mt-3 text-xs text-white/40">Endings discovered on this device: {discovered.length} / {ENDINGS.length}</p>
+          <div className="font-display mt-1 text-4xl text-sepia">{ending.title}</div>
+          <p className="font-fell mx-auto mt-2 max-w-lg text-lg italic text-sepia/80">{ending.text}</p>
+          <p className="mt-3 text-xs text-faded">Endings discovered on this device: {discovered.length} / {ENDINGS.length}</p>
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="panel p-5">
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-amber-300">{winners.length > 1 ? '🍵 At peace' : '👑 Champion'}</div>
+          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-candle">{winners.length > 1 ? '🍵 At peace' : '👑 Champion'}</div>
           {winners.map(w => (
             <div key={w.id} className="flex items-center gap-3 py-1">
               <span className="text-5xl">{nationById(w.nationId).flag}</span>
               <div>
                 <div className="font-display text-2xl" style={{ color: w.color }}>{w.name}</div>
-                <div className="text-sm text-white/60">{nationById(w.nationId).name} · {w.stats.kills} kills · {w.hp} HP left</div>
+                <div className="text-sm text-bone/60">{nationById(w.nationId).name} · {w.stats.kills} kills · {w.hp} HP left</div>
               </div>
             </div>
           ))}
           {fallen.length > 0 && (
-            <ul className="mt-4 divide-y divide-white/5 border-t border-white/10 pt-2">
+            <ul className="mt-4 divide-y divide-[#4a3524]/50 border-t border-[#4a3524]/70 pt-2">
               {fallen.map(p => (
                 <li key={p.id} className="flex items-center gap-3 py-2">
                   <span className="text-2xl grayscale">{nationById(p.nationId).flag}</span>
                   <span className="font-semibold" style={{ color: p.color }}>{p.name}</span>
-                  <span className="ml-auto text-xs text-white/40">
+                  <span className="ml-auto text-xs text-bone/40">
                     {p.oathbreaker && '🗡️ '}{p.peeker && '👁️ '}☠️ {nationById(p.nationId).name}
                   </span>
                 </li>
@@ -59,9 +59,9 @@ export default function Results({ game, reward, discovered, children }: Props) {
         </div>
 
         <div className="panel p-5">
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-violet-300">🔮 Prophecies revealed</div>
+          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[#c4a0d4]">🔮 Prophecies revealed</div>
           {withProphecy.length === 0 ? (
-            <p className="text-sm text-white/40">No prophecies in this war.</p>
+            <p className="text-sm text-bone/40">No prophecies in this war.</p>
           ) : (
             <ul className="space-y-2">
               {withProphecy.map(p => {
@@ -83,23 +83,23 @@ export default function Results({ game, reward, discovered, children }: Props) {
 
       {game.forged.length > 0 && (
         <div className="panel mt-4 p-5">
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-red-300">🎖️ Shells named tonight</div>
+          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[#f0b2a8]">🎖️ Shells named tonight</div>
           <ul className="space-y-1.5 text-sm">
             {game.forged.map((s, i) => (
               <li key={i}>
-                <b className="text-red-200">“{s.name}”</b>
-                <span className="text-white/60"> · {s.killerFlag} {s.killer} → {s.victimFlag} {s.victim}{s.quantum ? ' · 🌀 Schrödinger' : ''}</span>
+                <b className="text-[#f0b2a8]">“{s.name}”</b>
+                <span className="text-bone/60"> · {s.killerFlag} {s.killer} → {s.victimFlag} {s.victim}{s.quantum ? ' · 🌀 Schrödinger' : ''}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-white/40">Named shells may return as veterans in future wars hosted on this device.</p>
+          <p className="mt-2 text-xs text-bone/40">Named shells may return as veterans in future wars hosted on this device.</p>
         </div>
       )}
 
       {reward && (
         <div className="panel mt-4 p-4 text-center">
-          <div className="font-bold text-emerald-300">+💠{reward.total} Jade</div>
-          <div className="mt-1 text-xs text-white/50">{reward.lines.join(' · ')}</div>
+          <div className="font-bold text-[#c9d9a0]">+💠{reward.total} Jade</div>
+          <div className="mt-1 text-xs text-bone/50">{reward.lines.join(' · ')}</div>
         </div>
       )}
 
