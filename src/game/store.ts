@@ -4,7 +4,7 @@ import { applyAction, botAnswers, botDecide, createGame, current, isCpuControlle
 import { setMuted } from './sfx';
 import type { Action, Game, NamedShell, ProfileStats, SeatSetup } from './types';
 
-export type Screen = 'home' | 'setup' | 'draft' | 'table' | 'results' | 'shrine' | 'collection' | 'rules' | 'online' | 'room' | 'hall';
+export type Screen = 'frontlines' | 'home' | 'setup' | 'draft' | 'table' | 'results' | 'shrine' | 'collection' | 'rules' | 'online' | 'room' | 'hall';
 
 export interface Seat {
   name: string;
@@ -25,6 +25,7 @@ export interface Meta {
   endings: string[];
   rewardedGames: string[];
   tutorialSeen: boolean;
+  frontlinesSeen: boolean;
 }
 
 export const STARTING_JADE = 500;
@@ -39,7 +40,7 @@ const EMPTY_STATS: ProfileStats = { games: 0, wins: 0, selfShots: 0, deaths: 0, 
 function loadMeta(): Meta {
   const fresh: Meta = {
     jade: STARTING_JADE, collection: {}, gamesPlayed: 0, muted: false, visualCues: false, lastSeats: [],
-    onlineName: '', stats: {}, shellHall: [], endings: [], rewardedGames: [], tutorialSeen: false,
+    onlineName: '', stats: {}, shellHall: [], endings: [], rewardedGames: [], tutorialSeen: false, frontlinesSeen: false,
   };
   try {
     const raw = localStorage.getItem(META_KEY);
@@ -70,6 +71,8 @@ interface Store {
   game: Game | null;
   lastReward: Reward | null;
   tutorialOpen: boolean;
+  frontlinesSeen: boolean;
+  markFrontlinesSeen: () => void;
   openTutorial: () => void;
   closeTutorial: () => void;
   go: (s: Screen) => void;
@@ -108,6 +111,8 @@ export const useStore = create<Store>((set, get) => {
     game: null,
     lastReward: null,
     tutorialOpen: !meta.tutorialSeen,
+    frontlinesSeen: meta.frontlinesSeen,
+    markFrontlinesSeen: () => { set({ frontlinesSeen: true }); if (!get().meta.frontlinesSeen) updateMeta(m => ({ ...m, frontlinesSeen: true })); },
     openTutorial: () => set({ tutorialOpen: true }),
     closeTutorial: () => { set({ tutorialOpen: false }); if (!get().meta.tutorialSeen) updateMeta(m => ({ ...m, tutorialSeen: true })); },
 

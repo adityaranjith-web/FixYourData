@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import Collection from './components/Collection';
 import Draft from './components/Draft';
+import Frontlines from './components/Frontlines';
 import Hall from './components/Hall';
 import Home from './components/Home';
 import Online from './components/Online';
@@ -61,6 +62,7 @@ export default function App() {
         {screen === 'online' && <Online />}
         {screen === 'room' && <Room />}
         {screen === 'hall' && <Hall />}
+        {screen === 'frontlines' && <Frontlines />}
       </main>
       {tutorialOpen && <Tutorial onClose={closeTutorial} />}
     </div>

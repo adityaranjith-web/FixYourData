@@ -36,6 +36,13 @@ export default function Home() {
           <button className="btn-paper py-3 text-base" onClick={() => go('setup')}>
             Pass &amp; play on one device
           </button>
+          <button className="panel group flex items-center gap-3 px-4 py-3 text-left transition hover:border-candle/60" onClick={() => go('frontlines')}>
+            <span className="text-3xl">🚩</span>
+            <span className="flex-1">
+              <span className="font-fell block text-xl text-bone">Frontlines <span className="ml-1 rounded bg-blood px-1.5 py-0.5 align-middle font-sans text-[10px] uppercase tracking-wider">new · prototype</span></span>
+              <span className="block text-xs text-bone/55">A card war for the border: raise cities, sacrifice hamlets, beat Auntie.</span>
+            </span>
+          </button>
           <button className="btn-ghost py-3" onClick={openTutorial}>📜 How to play</button>
           <div className="mt-2 grid grid-cols-3 gap-2">
             <MenuTile icon="⛩️" label="Shrine" sub="spend Jade" onClick={() => go('shrine')} />
