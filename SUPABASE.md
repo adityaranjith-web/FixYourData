@@ -1,5 +1,10 @@
 # Connecting Nation Roulette to Supabase
 
+> **Current setup:** the game uses the dedicated Supabase project **`nation-roulette`**
+> (`sfylhumauwljuerisgvk`, region ap-south-1). Its URL and publishable key are committed in
+> [`.env.production`](.env.production), which Vite reads at build time, so **Vercel needs no extra configuration**.
+> To switch projects, edit that file (or set the same variables in Vercel, which override it) and redeploy.
+
 Online play uses **Supabase Realtime** only: *broadcast* messages for game moves and *presence* to see who's in a room.
 It creates **no tables** and stores **nothing** in the database, so it can't interfere with anything else in the project.
 The game needs just two values: the project URL and its publishable key.
